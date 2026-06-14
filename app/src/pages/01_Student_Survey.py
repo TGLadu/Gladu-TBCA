@@ -31,13 +31,7 @@ if not student_id:
     st.stop()
 
 
-with st.form("student_survey", clear_on_submit=False):
-
-    # Majors 
-    st.subheader("Degree Preferences")
-    majors = st.selectbox(
-        "Which major are you interested in?",
-        options=["Accounting", "Anthropology", "Architecture", "Art", "Biology",
+MAJOR_OPTIONS = ["Accounting", "Anthropology", "Architecture", "Art", "Biology",
                  "Business", "Chemistry", "Communications", "Computer Science",
                  "Criminal Justice", "Data Science", "Design", "Economics",
                  "Education", "Engineering", "English", "Environmental Science",
@@ -46,7 +40,48 @@ with st.form("student_survey", clear_on_submit=False):
                  "Mathematics", "Mechanical Engineering", "Music", "Nursing",
                  "Philosophy", "Physics", "Political Science", "Psychology",
                  "Public Health", "Religious Studies", "Sociology", "Statistics",
-                 "Theater"],
+                 "Theater"]
+
+
+def _default_major_index(student_major):
+    """Match a student's stored major to a dropdown option.
+
+    Tries exact, then case-insensitive, then prefix matching (e.g.
+    "Business Administration" -> "Business"). Returns 0 if no match so the
+    selectbox falls back to the first option rather than erroring.
+    """
+    if not student_major:
+        return 0
+    normalized = student_major.strip().lower()
+    # Exact (case-insensitive) match first.
+    for i, option in enumerate(MAJOR_OPTIONS):
+        if option.lower() == normalized:
+            return i
+    # Then prefix match in either direction.
+    for i, option in enumerate(MAJOR_OPTIONS):
+        if normalized.startswith(option.lower()) or option.lower().startswith(normalized):
+            return i
+    return 0
+
+
+# Look up the student's major so the dropdown can default to it.
+default_major_index = 0
+try:
+    student_resp = requests.get(f"{API}/students/{student_id}", timeout=10)
+    if student_resp.status_code == 200:
+        default_major_index = _default_major_index(student_resp.json().get("major"))
+except requests.RequestException as e:
+    logger.warning(f"Could not load student {student_id} to prefill major: {e}")
+
+
+with st.form("student_survey", clear_on_submit=False):
+
+    # Majors
+    st.subheader("Degree Preferences")
+    majors = st.selectbox(
+        "Which major are you interested in?",
+        options=MAJOR_OPTIONS,
+        index=default_major_index,
     )
 
     degree_level = st.radio("What degree do you want to finish with?",
