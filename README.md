@@ -107,12 +107,17 @@ so you do not need Python or MySQL on your machine.
 3. **Start the containers**
 
    ```bash
-   docker compose up -d
+   docker compose up --build -d
    ```
 
    This builds and starts three services: the Streamlit app, the Flask API, and the
    MySQL database. The database is filled automatically from the scripts in
-   `database-files/` on first start.
+   `database-files/` on first start. 
+   **Note**: After this step, as long as the database isn't modified, then you can just do:
+
+   ```bash
+   docker compose up -d
+   ```
 
 4. **Open the app**
 

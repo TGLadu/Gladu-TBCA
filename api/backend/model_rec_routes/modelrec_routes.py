@@ -5,8 +5,16 @@ from backend.utils import error_response
 modelrec_routes = Blueprint('modelrec', __name__)
 model = university_ranking_model()
 
+def _parse_budget(budget):
+    """Budget is optional — the survey sends 'None' when budget filtering is off."""
+    if budget is None or str(budget).lower() in ('none', 'null', ''):
+        return None
+    return float(budget)
 
-@modelrec_routes.route('/modelrec/predict/<float:budget>/<int:degree>/<int:size>', methods=['GET'])
+
+
+
+@modelrec_routes.route('/modelrec/predict/<budget>/<int:degree>/<int:size>', methods=['GET'])
 def get_top_matches(budget, degree, size):
     current_app.logger.info(f'GET /modelrec/predict/{budget}/{degree}/{size}')
     try:

@@ -1,4 +1,4 @@
-name: project-app-team-repo
+name: TBCA-APP
 
 # Production compose file used by Coolify to deploy each team's stack.
 # Differences from docker-compose.yaml (dev):

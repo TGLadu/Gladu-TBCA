@@ -107,7 +107,7 @@ class university_ranking_model:
         Returns:
             Dict keyed by rank with values {name, city, match_number}.
         """
-        budget = float(student_budget)
+        budget = float(student_budget) if student_budget is not None else None
         degree = int(student_degree)
         size   = int(student_size)
 
